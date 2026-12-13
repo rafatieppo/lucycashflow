@@ -1,15 +1,161 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="page-header">
-  <h2>HOME</h2>
+{% block title %}Painel Financeiro — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 font-weight-bold mb-1">Visão Geral Financeira</h1>
+    <p class="text-muted mb-0">Indicadores consolidados &middot; <strong>{{ periodo_label }}</strong></p>
+  </div>
+  <div class="btn-group mt-2 mt-md-0" role="group" aria-label="Filtro de período">
+    <a href="/?periodo=month" class="btn btn-sm {% if periodo == 'month' %}btn-primary-modern{% else %}btn-light border{% endif %}">Mês Atual</a>
+    <a href="/?periodo=year" class="btn btn-sm {% if periodo == 'year' %}btn-primary-modern{% else %}btn-light border{% endif %}">Ano Atual</a>
+    <a href="/?periodo=all" class="btn btn-sm {% if periodo == 'all' %}btn-primary-modern{% else %}btn-light border{% endif %}">Todo Período</a>
+  </div>
 </div>
 
-<ul>
-<li>Crie contas conforme a demanda</li>
-<li>Insira as transações (receitas e despesas), cuidados:</li>
-<li>atenção o formato de datas yyyy-mm-dd. e.g. 2020-06-30</li>
-</ul>
+<!-- KPIs Principais -->
+<div class="row mb-3">
+  <div class="col-md-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Saldo Total em Contas</div>
+      <div class="kpi-value {% if saldo_total >= 0 %}text-dark{% else %}text-danger{% endif %}">{{ saldo_total | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Receitas ({{ periodo_label }})</div>
+      <div class="kpi-value text-success">{{ total_receitas | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Despesas ({{ periodo_label }})</div>
+      <div class="kpi-value text-danger">{{ total_despesas | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Resultado do Período</div>
+      <div class="kpi-value {% if resultado_periodo >= 0 %}text-success{% else %}text-danger{% endif %}">{{ resultado_periodo | brl }}</div>
+    </div>
+  </div>
+</div>
 
+<div class="row">
+  <!-- Saldo por Conta -->
+  <div class="col-lg-6 mb-4">
+    <div class="card-modern h-100">
+      <div class="card-header-modern">
+        <span>Saldo por Conta</span>
+        <a href="/saldo" class="small font-weight-semibold">Ver detalhes</a>
+      </div>
+      <div class="card-body-modern">
+        {% if contas_saldo %}
+          {% for conta_nome, s_val in contas_saldo %}
+            {% set pct = ((s_val|abs / max_conta_abs) * 100) if max_conta_abs > 0 else 0 %}
+            <div class="mb-3 pb-2 {% if not loop.last %}border-bottom{% endif %}">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="font-weight-semibold">{{ conta_nome }}</span>
+                <span class="num-tabular font-weight-bold {% if s_val >= 0 %}text-success{% else %}text-danger{% endif %}">
+                  {{ s_val | brl }}
+                </span>
+              </div>
+              <div class="progress-thin">
+                <div class="progress-bar {% if s_val >= 0 %}bg-success{% else %}bg-danger{% endif %}" style="width: {{ pct }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">Nenhuma conta cadastrada. <a href="/gerenciarconta">Criar conta</a>.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 
+  <!-- Principais Despesas por Categoria -->
+  <div class="col-lg-6 mb-4">
+    <div class="card-modern h-100">
+      <div class="card-header-modern">
+        <span>Principais Despesas por Categoria</span>
+        <a href="/relatorio_categ" class="small font-weight-semibold">Relatório completo</a>
+      </div>
+      <div class="card-body-modern">
+        {% if top_despesas %}
+          {% for item in top_despesas %}
+            <div class="mb-3 pb-2 {% if not loop.last %}border-bottom{% endif %}">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="font-weight-medium">{{ item.categoria }}</span>
+                <span class="num-tabular small">
+                  <strong class="text-danger">{{ item.valor | brl }}</strong>
+                  <span class="text-muted ml-1">({{ "%.1f"|format(item.percentual) }}%)</span>
+                </span>
+              </div>
+              <div class="progress-thin">
+                <div class="progress-bar bg-primary" style="width: {{ item.percentual }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">Nenhuma despesa registrada no período selecionado.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Últimos Lançamentos -->
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Últimos Lançamentos</span>
+    <div>
+      <a href="/extrato" class="btn btn-sm btn-light border mr-1">Extrato Completo</a>
+      <a href="/lancamentos" class="btn btn-sm btn-primary-modern">+ Novo Lançamento</a>
+    </div>
+  </div>
+  <div class="card-body-modern p-0">
+    {% if recent_transactions %}
+      <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Conta</th>
+              <th>Categoria / Subcategoria</th>
+              <th>Observação</th>
+              <th class="text-right">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in recent_transactions %}
+              <tr>
+                <td class="num-tabular">{{ row[1] }}</td>
+                <td>
+                  {% if row[2] == 'receita' %}
+                    <span class="badge-soft-success">Receita</span>
+                  {% else %}
+                    <span class="badge-soft-danger">Despesa</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge badge-light border">{{ row[3] }}</span></td>
+                <td>
+                  <span class="font-weight-medium">{{ row[4] }}</span>
+                  <span class="text-muted small"> / {{ row[5] }}</span>
+                </td>
+                <td class="text-muted small">{{ row[7] or '—' }}</td>
+                <td class="text-right num-tabular font-weight-bold {% if row[6] >= 0 %}text-success{% else %}text-danger{% endif %}">
+                  {{ row[6] | brl }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">Nenhum lançamento registrado ainda.</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

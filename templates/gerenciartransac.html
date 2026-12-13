@@ -1,50 +1,144 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <link href="{{ url_for('static', filename='css/bootstrap.css') }}" rel="stylesheet"> 
-  </head>
-</html> -->
+{% extends 'base.html' %}
 
-{% extends "base.html" %}
-{% block sub_content %}
+{% block title %}Gerenciar Registros — LucyCashFlow{% endblock %}
 
-<div class="jumbotron">
-  <h2>Gerenciar Transações</h2>
+{% block body %}
+<div class="mb-4">
+  <h1 class="h3 font-weight-bold mb-1">Gerenciar Lançamentos e Transferências</h1>
+  <p class="text-muted mb-0">Filtre os registros do período e remova lançamentos ou transferências incorretos.</p>
 </div>
 
-<form id="package_form" action="" method="POST">
-  <h3>Excluir Transação</h3>
-  <h5>Selecione a Conta</h5>
-  <select class="form-control" name="conta">
-    {% for row in contas %}
-    <option value="{{ row[0] }}"{% if row[0] == state_categ.choice_categ %} selected{% endif %}>{{ row[1] }}</option>
-    {% endfor %}
-  </select>
-  <br>
-  
-  <h5>Digite o ID da Transação</h5>
-  </h5> <input type="text" name="idd">
-  <input type ="submit" name="action" value="ExcluirTransacao">
-  <br>
-  <br>
-  <hr>
-  <br>
+<div class="card-modern">
+  <div class="card-body-modern">
+    <form method="POST">
+      <input type="hidden" name="action" value="buscar">
+      <div class="form-row align-items-end">
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Conta</label>
+          <select class="form-control" name="conta">
+            <option value="0" {% if selected_conta == '0' %}selected{% endif %}>Todas as Contas</option>
+            {% for row in ls_conta %}
+              <option value="{{ row[0] }}" {% if selected_conta == (row[0]|string) %}selected{% endif %}>{{ row[1] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group col-md-3 mb-md-0">
+          <label class="font-weight-semibold">Data Inicial</label>
+          <input type="date" class="form-control" name="datai" value="{{ datai }}" required>
+        </div>
+        <div class="form-group col-md-3 mb-md-0">
+          <label class="font-weight-semibold">Data Final</label>
+          <input type="date" class="form-control" name="dataf" value="{{ dataf }}" required>
+        </div>
+        <div class="form-group col-md-2 mb-0">
+          <button type="submit" class="btn btn-primary-modern btn-block">Buscar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
-  <h3>Excluir Transferência</h3>
+<!-- Tabela de Lançamentos -->
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Lançamentos ({{ table_transac | length }})</span>
+  </div>
+  <div class="card-body-modern p-0">
+    {% if table_transac %}
+      <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data</th>
+              <th>Conta</th>
+              <th>Categoria</th>
+              <th>Subcategoria</th>
+              <th>Obs</th>
+              <th class="text-right">Valor</th>
+              <th class="text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in table_transac %}
+              <tr>
+                <td class="num-tabular font-weight-bold">#{{ row[0] }}</td>
+                <td class="num-tabular">{{ row[1] }}</td>
+                <td><span class="badge badge-light border">{{ row[3] }}</span></td>
+                <td>{{ row[4] }}</td>
+                <td class="text-muted">{{ row[5] }}</td>
+                <td class="text-muted small">{{ row[7] or '—' }}</td>
+                <td class="text-right num-tabular font-weight-bold {% if row[6] >= 0 %}text-success{% else %}text-danger{% endif %}">
+                  {{ row[6] | brl }}
+                </td>
+                <td class="text-right">
+                  <form method="POST" class="d-inline" onsubmit="return confirm('Excluir lançamento #{{ row[0] }}?');">
+                    <input type="hidden" name="action" value="excluir">
+                    <input type="hidden" name="conta" value="{{ selected_conta }}">
+                    <input type="hidden" name="datai" value="{{ datai }}">
+                    <input type="hidden" name="dataf" value="{{ dataf }}">
+                    <input type="hidden" name="id_transac" value="{{ row[0] }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">Nenhum lançamento neste filtro.</div>
+    {% endif %}
+  </div>
+</div>
 
-  <h5>Selecione a Conta:</h5>
-  <select class="form-control" name="contat">
-    {% for row in contas %}
-    <option value="{{ row[0] }}"{% if row[0] == state_categ.choice_categ %} selected{% endif %}>{{ row[1] }}</option>
-    {% endfor %}
-  </select>
-  <br>
-  
-  <h5>Digite o ID da Transferência</h5>
-  <input type="text" name="iddt">
-  <input type ="submit" name="action" value="ExcluirTransferencia">
-  <br>
-
-</form>
-
+<!-- Tabela de Transferências -->
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Transferências ({{ table_transf | length }})</span>
+  </div>
+  <div class="card-body-modern p-0">
+    {% if table_transf %}
+      <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data</th>
+              <th>Origem</th>
+              <th>Destino</th>
+              <th>Observação</th>
+              <th class="text-right">Valor</th>
+              <th class="text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in table_transf %}
+              <tr>
+                <td class="num-tabular font-weight-bold">#{{ row[0] }}</td>
+                <td class="num-tabular">{{ row[1] }}</td>
+                <td>{{ row[2] }}</td>
+                <td>{{ row[3] }}</td>
+                <td class="text-muted small">{{ row[5] or '—' }}</td>
+                <td class="text-right num-tabular font-weight-bold">{{ row[4] | brl }}</td>
+                <td class="text-right">
+                  <form method="POST" class="d-inline" onsubmit="return confirm('Excluir transferência #{{ row[0] }} (ambas as pontas)?');">
+                    <input type="hidden" name="action" value="excluir">
+                    <input type="hidden" name="conta" value="{{ selected_conta }}">
+                    <input type="hidden" name="datai" value="{{ datai }}">
+                    <input type="hidden" name="dataf" value="{{ dataf }}">
+                    <input type="hidden" name="id_transf" value="{{ row[0] }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">Nenhuma transferência neste filtro.</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

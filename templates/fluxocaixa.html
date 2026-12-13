@@ -1,131 +1,138 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-  <h2>Fluxo de caixa</h2>
+{% block title %}Fluxo de Caixa Mensal — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+  <h1 class="h3 font-weight-bold mb-1">Fluxo de Caixa Mensal</h1>
+  <p class="text-muted mb-0">Comparativo mensal entre receitas, despesas e resultado líquido.</p>
 </div>
 
-
-<form method="POST">
-  <div class="panel-body">
-    <h5>Digite a data Inicial (yyyy-mm-dd)</h5>
-    <input type="text"  name="datai">
-    <h5>Digite a data Final (yyyy-mm-dd)</h5>
-    <input type="text"  name="dataf">
-    <input type ="submit" name="action" value="GerarRelatorio">
-    <br><br>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, msg in messages %}
-    <div class="alert alert-{{ category }}"> {{ msg }}
-    </div>
-    {% endfor %}
-    {% endif%}
-    {% endwith %}
-
-    <center>
-      <h5>Gráfico de entradas e saídas mensal </h5>
-      <link href="static/css/demo.css" rel="stylesheet" type="text/css">
-      <script src="static/Chart.js"></script>
-      <div class="chart-container" style="position: relative; height:65vh; width:60vw">
-        <canvas id="myChart"></canvas>
+<div class="card-modern">
+  <div class="card-body-modern">
+    <form method="POST">
+      <div class="form-row align-items-end">
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Data Inicial</label>
+          <input type="date" class="form-control" name="datai" value="{{ datai }}" required>
+        </div>
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Data Final</label>
+          <input type="date" class="form-control" name="dataf" value="{{ dataf }}" required>
+        </div>
+        <div class="form-group col-md-4 mb-0">
+          <button type="submit" class="btn btn-primary-modern btn-block">Atualizar Fluxo</button>
+        </div>
       </div>
-    </center>
-    <script>
-     var ctx = document.getElementById('myChart').getContext('2d');
-     var myChart = new Chart(ctx, {
-         type: 'bar',
-         data: {
-             // labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
-             labels: [
-                 {% for item in labels %}
-                 "{{ item }}",
-                 {% endfor %}],
-             datasets: [{
-                 label: 'despesa',
-                 backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                 data: [
-                     {% for item in despesas %}
-                     "{{ item }}",
-                     {% endfor %}],
-                 borderColor: 'black',
-                 borderWidth: 1},
-                        {
-                            label: 'receita',
-                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                            data : [
-                                {% for item in receitas %}
-                                "{{ item }}",
-                                {% endfor %}],
-                            borderColor: 'black',
-                            borderWidth: 1
-             }]
-         },
-         options :{
-             responsive: true,
-             plugins: {
-                 legend: {
-                     position: 'bottom'},
-                 title: {
-                     display: false,
-                     title: 'teste'}
-             },
-             scales: {
-                 x: {
-                     title: {
-                         display: true,
-                         text: 'Data',
-                         font: {
-                             size: 12}
-                     },
-                     ticks: {
-                         font: {
-                             size: 12}
-                     }
-                 },
-                 y: {
-                     title: {
-                         display: true,
-                         text: 'BRL',
-                         font: {
-                             size: 12}
-                     },
-                     ticks: {
-                         font: {
-                             size: 12}
-                     }
-                 },
-             }
-         }
-     });
-    </script>
-
-    <br>
-    <h4>Tabela fluxo de caixa</h4>
-    <table class="table table-striped">
-      <thead>
-        <tr>
-          <th> Data </th>
-          <th> Tipo </th>
-          <th> Valor </th>
-        </tr>
-      </thead>
-      {% for row in inoutbalmonth %}
-      <tr>
-        <td> {{ row[0] }} </td>
-        <td> {{ row[1] }} </td>
-        <td> {{ row[2] }} </td>
-      </tr>
-      {% endfor %}
-      {% for row in balancesum %}
-      <tr>
-        <td></td>
-        <td><b>Saldo total</b></td>
-        <td><b>{{ row[0] }}</b></td>
-      </tr>
-      {% endfor %}
-    </table>
+    </form>
   </div>
-</form>
+</div>
 
+<div class="row mb-3">
+  <div class="col-md-4 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Total de Receitas</div>
+      <div class="kpi-value text-success">{{ total_receitas | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Total de Despesas</div>
+      <div class="kpi-value text-danger">{{ total_despesas | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Balanço do Período</div>
+      <div class="kpi-value {% if saldo_periodo >= 0 %}text-success{% else %}text-danger{% endif %}">{{ saldo_periodo | brl }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Evolução Mensal (Receitas vs. Despesas)</span>
+  </div>
+  <div class="card-body-modern">
+    {% if ls_data %}
+      <div style="position: relative; height: 320px;">
+        <canvas id="fluxoChart"></canvas>
+      </div>
+    {% else %}
+      <p class="text-muted text-center py-4 mb-0">Sem dados no período selecionado.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Resumo Mensal Detalhado</span>
+  </div>
+  <div class="card-body-modern p-0">
+    {% if table_inoutbalmonth %}
+      <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th class="text-right">Receitas</th>
+              <th class="text-right">Despesas</th>
+              <th class="text-right">Saldo do Mês</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in table_inoutbalmonth %}
+              <tr>
+                <td class="num-tabular font-weight-semibold">{{ row[0] }}</td>
+                <td class="text-right num-tabular text-success">{{ row[2] | brl }}</td>
+                <td class="text-right num-tabular text-danger">{{ row[1] | brl_abs }}</td>
+                <td class="text-right num-tabular font-weight-bold {% if row[3] >= 0 %}text-success{% else %}text-danger{% endif %}">
+                  {{ row[3] | brl }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">Nenhum lançamento encontrado neste intervalo.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if ls_data %}
+<script>
+  (function () {
+    const ctx = document.getElementById('fluxoChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ ls_data | tojson }},
+        datasets: [
+          {
+            label: 'Receitas (R$)',
+            data: {{ ls_receita | tojson }},
+            backgroundColor: '#059669',
+            borderRadius: 6
+          },
+          {
+            label: 'Despesas (R$)',
+            data: {{ ls_despesa | tojson }},
+            backgroundColor: '#dc2626',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  })();
+</script>
+{% endif %}
 {% endblock %}

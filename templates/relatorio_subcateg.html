@@ -1,48 +1,66 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-  <h2>Despesas mensais por subcategorias</h2>
+{% block title %}Despesas por Subcategoria — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+  <h1 class="h3 font-weight-bold mb-1">Despesas por Subcategoria</h1>
+  <p class="text-muted mb-0">Detalhamento granular dos gastos por categoria e subcategoria.</p>
 </div>
 
-<form method="POST">
-  <div class="panel-body">
-    <h5>Digite a data Inicial (yyyy-mm-dd)</h5>
-    <input type="text"  name="datai">
-    <h5>Digite a data Final (yyyy-mm-dd)</h5>
-    <input type="text"  name="dataf">
-    <input type ="submit" name="action" value="GerarRelatorio">
-    <br><br>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, msg in messages %}
-    <div class="alert alert-{{ category }}"> {{ msg }}
-    </div>
-    {% endfor %}
-    {% endif%}
-    {% endwith %}
-
-    <br>
-    <h4>Relatório por subcategoria</h4>
-    <table class="table table-striped">
-      <thead>
-        <tr>
-          <th> Categoria </th>
-          <th> Subcategoria </th>
-          <th> Soma </th>
-          <tr>
-      </thead>
-      {% for row in expense_subcateg %}
-      <tr>
-        <td> {{ row[0] }} </td>
-        <td> {{ row[1] }} </td>
-        <td> {{ row[2] }} </td>
-      </tr>
-      {% endfor %}
-    </table>
+<div class="card-modern">
+  <div class="card-body-modern">
+    <form method="POST">
+      <div class="form-row align-items-end">
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Data Inicial</label>
+          <input type="date" class="form-control" name="datai" value="{{ datai }}" required>
+        </div>
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Data Final</label>
+          <input type="date" class="form-control" name="dataf" value="{{ dataf }}" required>
+        </div>
+        <div class="form-group col-md-4 mb-0">
+          <button type="submit" class="btn btn-primary-modern btn-block">Gerar Relatório</button>
+        </div>
+      </div>
+    </form>
   </div>
-</form>
+</div>
 
-
-
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Detalhamento por Subcategoria</span>
+    <span class="font-weight-bold text-danger">Total: {{ total_subcateg | brl }}</span>
+  </div>
+  <div class="card-body-modern p-0">
+    {% if table_outmonthsubcateg %}
+      <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Subcategoria</th>
+              <th class="text-right">Valor Total</th>
+              <th class="text-right">Participação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat, subcat, val in table_outmonthsubcateg %}
+              {% set pct = ((val|abs / total_subcateg) * 100) if total_subcateg > 0 else 0 %}
+              <tr>
+                <td><span class="badge badge-light border">{{ cat }}</span></td>
+                <td class="font-weight-medium">{{ subcat }}</td>
+                <td class="text-right num-tabular font-weight-bold text-danger">{{ val | brl_abs }}</td>
+                <td class="text-right num-tabular">{{ "%.1f"|format(pct) }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">Nenhuma despesa registrada no período selecionado.</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

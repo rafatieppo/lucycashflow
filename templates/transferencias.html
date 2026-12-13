@@ -1,42 +1,59 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-<h2>Transferências entre Contas</h2>
-</div>
+{% block title %}Transferência entre Contas — LucyCashFlow{% endblock %}
 
-<form method="POST">
+{% block body %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card-modern">
+      <div class="card-header-modern">
+        <span>Transferência entre Contas</span>
+        <a href="/" class="btn btn-sm btn-light border">Voltar ao Painel</a>
+      </div>
+      <div class="card-body-modern">
+        <form method="POST">
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label class="font-weight-semibold">Data da Transferência</label>
+              <input type="date" class="form-control" name="data" value="{{ today_iso }}" required>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="font-weight-semibold">Valor (R$)</label>
+              <input type="number" step="0.01" min="0.01" class="form-control" name="valor" placeholder="0,00" required>
+            </div>
+          </div>
 
-  <div class="panel-body">
-    
-    <h5>Digite a data (yyyy-mm-dd)</h5>
-      <input type="text"  name="data">
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label class="font-weight-semibold">Conta de Origem (Saída)</label>
+              <select class="form-control" name="conta_ori" required>
+                {% for row in ls_conta %}
+                  <option value="{{ row[0] }}">{{ row[1] }}</option>
+                {% endfor %}
+              </select>
+            </div>
 
-    <h5>Selecione a Conta de Origem:</h5>
-    <select class="form-control" name="deconta">
-      {% for row in contas %}
-      <option value="{{ row[0] }}"{% if row[0] == state_categ.choice_categ %} selected{% endif %}>{{ row[1] }}</option>
-      {% endfor %}
-    </select>
-    <br>
-    
-    <h5>Selecione a Conta Destino:</h5>
-    <select class="form-control" name="paraconta">
-      {% for row in contas %}
-      <option value="{{ row[0] }}"{% if row[0] == state_categ.choice_categ %} selected{% endif %}>{{ row[1] }}</option>
-      {% endfor %}
-    </select>
-    <br>
-    
-    <h5>Digite o Valor</h5>
-    <input type="text" name="valor" >
-    <br>
-    
-    <h5>Observação</h5>
-    <input type="text" name="obs" >
-    
-    <input type ="submit" name="action" value="Transferir">
-    <br><br>
+            <div class="form-group col-md-6">
+              <label class="font-weight-semibold">Conta de Destino (Entrada)</label>
+              <select class="form-control" name="conta_dest" required>
+                {% for row in ls_conta %}
+                  <option value="{{ row[0] }}" {% if loop.index == 2 %}selected{% endif %}>{{ row[1] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="font-weight-semibold">Observação</label>
+            <input type="text" class="form-control" name="obs" placeholder="Ex.: Reserva mensal, Pix entre contas...">
+          </div>
+
+          <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-primary-modern px-4">Confirmar Transferência</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
-</form>
+</div>
 {% endblock %}

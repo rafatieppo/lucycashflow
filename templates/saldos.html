@@ -1,27 +1,90 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-  <h2>Saldo das contas</h2>
+{% block title %}Saldos das Contas — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 font-weight-bold mb-1">Saldos Consolidados por Conta</h1>
+    <p class="text-muted mb-0">Posição atual considerando saldo inicial, receitas, despesas e transferências.</p>
+  </div>
+  <a href="/gerenciarconta" class="btn btn-primary-modern btn-sm mt-2 mt-md-0">+ Gerenciar Contas</a>
 </div>
 
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th>Conta</th>
-      <th>Saldo</th>
-    </tr>
-  </thead>
-  {% for row in bal_allacc %}
-  <tr>
-    <td>{{ row[0] }}</td>
-    <td>{{ row[1] }}</td>
-  </tr>
-  {% endfor %}
-  <tr>
-    <td><b>Saldo Total</b></td>
-    <td><b>{{ bal_overall[0][0] }}</b></td>
-  </tr>
-</table>
-<hr>
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <div class="card-modern h-100">
+      <div class="card-header-modern">
+        <span>Detalhamento por Conta</span>
+        <span class="font-weight-bold {% if saldo_total >= 0 %}text-success{% else %}text-danger{% endif %}">
+          Total: {{ saldo_total | brl }}
+        </span>
+      </div>
+      <div class="card-body-modern">
+        {% if table_allacc %}
+          {% for conta_nome, saldo in table_allacc %}
+            {% set pct = ((saldo|abs / max_abs) * 100) if max_abs > 0 else 0 %}
+            <div class="mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="font-weight-semibold">{{ conta_nome }}</span>
+                <span class="num-tabular font-weight-bold {% if saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                  {{ saldo | brl }}
+                </span>
+              </div>
+              <div class="progress-thin">
+                <div class="progress-bar {% if saldo >= 0 %}bg-success{% else %}bg-danger{% endif %}" style="width: {{ pct }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">Nenhuma conta cadastrada.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-4">
+    <div class="card-modern h-100">
+      <div class="card-header-modern">
+        <span>Distribuição Visual de Saldos</span>
+      </div>
+      <div class="card-body-modern">
+        <div style="position: relative; height: 280px;">
+          <canvas id="saldosChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const ctx = document.getElementById('saldosChart');
+    if (!ctx) return;
+    const labels = {{ table_allacc | map(attribute=0) | list | tojson }};
+    const values = {{ table_allacc | map(attribute=1) | list | tojson }};
+    const colors = values.map(v => Number(v) >= 0 ? '#059669' : '#dc2626');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Saldo (R$)',
+          data: values,
+          backgroundColor: colors,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  })();
+</script>
 {% endblock %}

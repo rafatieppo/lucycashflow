@@ -1,62 +1,114 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-  <h2>Extratos de Conta</h2>
+{% block title %}Extrato por Conta — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 font-weight-bold mb-1">Extrato de Movimentações</h1>
+    <p class="text-muted mb-0">Consulte entradas, saídas e transferências filtradas por conta e período.</p>
+  </div>
 </div>
 
-<form method="POST">
-  <div class="panel-body">
-    <h5>Digite a data Inicial(yyyy-mm-dd)</h5>
-      <input type="text"  name="datai">
-      <br><br>
-      <h5>Digite a data Final(yyyy-mm-dd)</h5>
-        <input type="text"  name="dataf">
-        <br><br>
-        <h5>Selecione a Conta de Origem</h5>:
-        <select class="form-control" name="conta">
-          {% for row in contas %}
-          <option value="{{ row[0] }}"{% if row[0] == state_categ.choice_categ %} selected{% endif %}>{{ row[1] }}</option>
-          {% endfor %}
-        </select>
-        <br>
-        <input type ="submit" name="action" value="GerarExtrato">
-        <br><br>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            {% for category, msg in messages %}
-        <div class="alert alert-{{ category }}"> {{ msg }}
-        </div>
-        {% endfor %}
-        {% endif%}
-        {% endwith %}
-            <table class="table table-striped">
-              <thead>
-              <tr>
-                <th> ID </th>
-                <th> Data </th>
-                <th> Tipo </th>
-                <th> Conta </th>
-                <th> Categoria </th>
-                <th> Subcategoria </th>
-                <th> Valor </th>
-                <th> Obs </th>
-              <tr>
-            </thead>
-            {% for row in statem %}
-            <tr>
-              <td> {{ row[0] }} </td>
-              <td> {{ row[1] }} </td>
-              <td> {{ row[2] }} </td>
-              <td> {{ row[3] }} </td>
-              <td> {{ row[4] }} </td>
-              <td> {{ row[5] }} </td>
-              <td> {{ row[6] }} </td>
-              <td> {{ row[7] }} </td>
-              <td> {{ row[8] }} </td>
-            </tr>
+<div class="card-modern">
+  <div class="card-body-modern">
+    <form method="POST">
+      <div class="form-row align-items-end">
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Conta</label>
+          <select class="form-control" name="conta">
+            <option value="0" {% if selected_conta == '0' %}selected{% endif %}>Todas as Contas</option>
+            {% for row in ls_conta %}
+              <option value="{{ row[0] }}" {% if selected_conta == (row[0]|string) %}selected{% endif %}>{{ row[1] }}</option>
             {% endfor %}
-            </table>
+          </select>
+        </div>
+        <div class="form-group col-md-3 mb-md-0">
+          <label class="font-weight-semibold">Data Inicial</label>
+          <input type="date" class="form-control" name="datai" value="{{ datai }}" required>
+        </div>
+        <div class="form-group col-md-3 mb-md-0">
+          <label class="font-weight-semibold">Data Final</label>
+          <input type="date" class="form-control" name="dataf" value="{{ dataf }}" required>
+        </div>
+        <div class="form-group col-md-2 mb-0">
+          <button type="submit" class="btn btn-primary-modern btn-block">Filtrar</button>
+        </div>
+      </div>
+    </form>
   </div>
-</form>
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-4 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Entradas no Período</div>
+      <div class="kpi-value text-success">{{ total_entradas | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Saídas no Período</div>
+      <div class="kpi-value text-danger">{{ total_saidas | brl }}</div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Saldo Atual da Seleção</div>
+      <div class="kpi-value {% if saldo_conta >= 0 %}text-dark{% else %}text-danger{% endif %}">{{ saldo_conta | brl }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Registros Encontrados ({{ statem | length }})</span>
+  </div>
+  <div class="card-body-modern p-0">
+    {% if statem %}
+      <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Conta</th>
+              <th>Categoria</th>
+              <th>Subcategoria</th>
+              <th>Observação</th>
+              <th class="text-right">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in statem %}
+              <tr>
+                <td class="num-tabular text-muted">#{{ row[0] }}</td>
+                <td class="num-tabular">{{ row[1] }}</td>
+                <td>
+                  {% if row[2] == 'receita' %}
+                    <span class="badge-soft-success">Receita</span>
+                  {% elif row[2] == 'despesa' %}
+                    <span class="badge-soft-danger">Despesa</span>
+                  {% else %}
+                    <span class="badge-soft-info">Transferência</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge badge-light border">{{ row[3] }}</span></td>
+                <td class="font-weight-medium">{{ row[4] }}</td>
+                <td class="text-muted">{{ row[5] }}</td>
+                <td class="text-muted small">{{ row[7] or '—' }}</td>
+                <td class="text-right num-tabular font-weight-bold {% if row[6] >= 0 %}text-success{% else %}text-danger{% endif %}">
+                  {{ row[6] | brl }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">Nenhuma movimentação encontrada para os filtros informados.</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}

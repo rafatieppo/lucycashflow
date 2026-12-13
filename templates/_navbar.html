@@ -1,49 +1,62 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-  <a class="navbar-brand" href="/">LucyCashFlow</a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarColor01" aria-controls="navbarColor01" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  
-  <div class="collapse navbar-collapse" id="navbarColor01">
-    <ul class="navbar-nav mr-auto">
-      <li class="nav-item dropdown">
-        <a id="transac" class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Transações</a>
-        <span class="caret"></span></a>
-        <div class="dropdown-menu" aria-labelledby="transac">
-          <a class="dropdown-item" href="/lancamentos">Lançamentos</a>
-          <a class="dropdown-item" href="/transferencias">Transferências</a>
-          <a class="dropdown-item" href="gerenciartransac">Gerenciar Transações</a>
-        </div>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="extrato">Extratos</a>
-      </li>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-modern sticky-top">
+  <div class="container">
+    <a class="navbar-brand font-weight-bold d-flex align-items-center" href="/">
+      <span class="brand-dot mr-2"></span>LucyCashFlow
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNavbar"
+            aria-controls="mainNavbar" aria-expanded="false" aria-label="Alternar navegação">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-      <li class="nav-item dropdown">
-        <a id="relat" class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Relatórios</a>
-        <span class="caret"></span></a>
-        <div class="dropdown-menu" aria-labelledby="relat">
-          <a class="dropdown-item" href="/saldo">Saldos</a>
-          <a class="dropdown-item" href="/fluxocaixa">Fluxo de caixa</a>
-          <a class="dropdown-item" href="/receita">Receitas</a>
-          <a class="dropdown-item" href="/relatorio_categ">Despesas categorias</a>
-          <a class="dropdown-item" href="/relatorio_subcateg">Despesas subcategorias</a>
-        </div>
-      </li>
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+          <a class="nav-link" href="/">Painel</a>
+        </li>
 
-      
-      <!--    <li class="nav-item"> -->
-      <!--  <a class="nav-link" href="relatorio">Relatórios</a> -->
-      <!-- </li> -->
-       
-      <li class="nav-item">
-        <a class="nav-link" href="gerenciarconta">Gerenciar Contas</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="about">Sobre</a>
-      </li>
-    </ul>
+        <li class="nav-item dropdown {% if request.path in ['/lancamentos', '/transferencias', '/gerenciartransac'] %}active{% endif %}">
+          <a class="nav-link dropdown-toggle" href="#" id="navTransac" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Movimentações
+          </a>
+          <div class="dropdown-menu shadow-sm border-0" aria-labelledby="navTransac">
+            <a class="dropdown-item" href="/lancamentos">Novo Lançamento</a>
+            <a class="dropdown-item" href="/transferencias">Transferência entre Contas</a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="/gerenciartransac">Gerenciar Registros</a>
+          </div>
+        </li>
+
+        <li class="nav-item {% if request.path == '/extrato' %}active{% endif %}">
+          <a class="nav-link" href="/extrato">Extrato</a>
+        </li>
+
+        <li class="nav-item dropdown {% if request.path in ['/saldo', '/fluxocaixa', '/receita', '/relatorio_categ', '/relatorio_subcateg'] %}active{% endif %}">
+          <a class="nav-link dropdown-toggle" href="#" id="navRelat" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            Relatórios
+          </a>
+          <div class="dropdown-menu shadow-sm border-0" aria-labelledby="navRelat">
+            <a class="dropdown-item" href="/saldo">Saldos por Conta</a>
+            <a class="dropdown-item" href="/fluxocaixa">Fluxo de Caixa Mensal</a>
+            <a class="dropdown-item" href="/receita">Receitas</a>
+            <a class="dropdown-item" href="/relatorio_categ">Despesas por Categoria</a>
+            <a class="dropdown-item" href="/relatorio_subcateg">Despesas por Subcategoria</a>
+          </div>
+        </li>
+
+        <li class="nav-item {% if request.path == '/gerenciarconta' %}active{% endif %}">
+          <a class="nav-link" href="/gerenciarconta">Contas</a>
+        </li>
+
+        <li class="nav-item {% if request.path == '/about' %}active{% endif %}">
+          <a class="nav-link" href="/about">Sobre</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center mt-2 mt-lg-0">
+        <a href="/lancamentos" class="btn btn-sm btn-light text-primary font-weight-semibold px-3 shadow-sm">
+          + Lançar
+        </a>
+      </div>
+    </div>
   </div>
 </nav>
-
-  

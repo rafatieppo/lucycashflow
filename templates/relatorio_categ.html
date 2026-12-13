@@ -1,163 +1,144 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-  <h2>Despesas mensais por categorias</h2>
+{% block title %}Despesas por Categoria — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+  <h1 class="h3 font-weight-bold mb-1">Despesas por Categoria</h1>
+  <p class="text-muted mb-0">Análise consolidada e evolução mensal por categoria de despesa.</p>
 </div>
 
-<form method="POST">
-  <div class="panel-body">
-    <h5>Digite a data Inicial (yyyy-mm-dd)</h5>
-    <input type="text"  name="datai">
-    <h5>Digite a data Final (yyyy-mm-dd)</h5>
-    <input type="text"  name="dataf">
-    <input type ="submit" name="action" value="GerarRelatorio">
-    <br><br>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, msg in messages %}
-    <div class="alert alert-{{ category }}"> {{ msg }}
-    </div>
-    {% endfor %}
-    {% endif%}
-    {% endwith %}
-
-    <center>
-    <h5>Gráfico de entradas e saídas mensal </h5>
-      <link href="static/css/demo.css" rel="stylesheet" type="text/css">
-      <script src="static/Chart.js"></script>
-      <div class="chart-container" style="position: relative; height:65vh; width:60vw">
-        <canvas id="myChart"></canvas>
+<div class="card-modern">
+  <div class="card-body-modern">
+    <form method="POST">
+      <div class="form-row align-items-end">
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Data Inicial</label>
+          <input type="date" class="form-control" name="datai" value="{{ datai }}" required>
+        </div>
+        <div class="form-group col-md-4 mb-md-0">
+          <label class="font-weight-semibold">Data Final</label>
+          <input type="date" class="form-control" name="dataf" value="{{ dataf }}" required>
+        </div>
+        <div class="form-group col-md-4 mb-0">
+          <button type="submit" class="btn btn-primary-modern btn-block">Gerar Relatório</button>
+        </div>
       </div>
-    </center>
-    <script>
-     var ctx = document.getElementById('myChart').getContext('2d');
-     var myChart = new Chart(ctx, {
-         type: 'bar',
-         data: {
-             // labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
-             labels : [
-                 {% for item in labels %}
-                 "{{ item }}",
-                 {% endfor %}
-             ],
-
-             datasets: [{
-                 label: 'imposto',
-                 backgroundColor: '#00798c',
-                 data : [
-                     {% for item in imposto %}
-                     "{{ item }}",
-                     {% endfor %}
-                 ],
-                 borderColor: 'black',
-                 borderWidth: 1
-             },
-                        {
-                            label: 'moradia',
-                            backgroundColor: '#d1495b',
-                            data : [
-                                {% for item in moradia %}
-                                "{{ item }}",
-                                {% endfor %}
-                            ],
-                            borderColor: 'black',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'outras_despesas',
-                            backgroundColor: '#edae49',
-                            data : [
-                                {% for item in outras_despesas %}
-                                "{{ item }}",
-                                {% endfor %}
-                            ],
-                            borderColor: 'black',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'pessoal',
-                            backgroundColor: '#66a182',
-                            data : [
-                                {% for item in pessoal %}
-                                "{{ item }}",
-                                {% endfor %}
-                            ],
-                            borderColor: 'black',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'tx_bancaria',
-                            backgroundColor: '#2e4057',
-                            data : [
-                                {% for item in tx_bancaria %}
-                                "{{ item }}",
-                                {% endfor %}
-                            ],
-                            borderColor: 'black',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'veiculo',
-                            backgroundColor: '#bf41e4',
-                            data : [
-                                {% for item in veiculo %}
-                                "{{ item }}",
-                                {% endfor %}
-                            ],
-                            borderColor: 'black',
-                            borderWidth: 1
-                        },
-                        {
-                            label: 'viagem',
-                            backgroundColor: '#8d96a3',
-                            data : [
-                                {% for item in viagem %}
-                                "{{ item }}",
-                                {% endfor %}
-                            ],
-                            borderColor: 'black',
-                            borderWidth: 1
-                        }                        
-             ]
-         },
-         options: {
-             scales: {
-                 yAxes: [{
-                     ticks: {
-                         beginAtZero: true
-                     }
-                 }]
-             },
-             responsive: true,
-	     legend: {
-		 position: 'right',
-	 }}
-     });
-    </script>
- 
-    <br>
-    <h4>Relatório por categoria</h4>
-    <table class="table table-striped">
-      <thead>
-        <tr>
-          <th> Período </th>
-          <th> Categoria </th>
-          <th> Valor </th>
-          <tr>
-      </thead>
-      {% for row in outmonthcateg %}
-      <tr>
-        <td> {{ row[0] }} </td>
-        <td> {{ row[1] }} </td>
-        <td> {{ row[2] }} </td>
-      </tr>
-      {% endfor %}
-    </table>
-    
+    </form>
   </div>
-</form>
+</div>
 
+<div class="row">
+  <div class="col-lg-7 mb-4">
+    <div class="card-modern h-100">
+      <div class="card-header-modern">
+        <span>Gráfico por Categoria</span>
+        <span class="font-weight-bold text-danger">Total: {{ total_geral | brl }}</span>
+      </div>
+      <div class="card-body-modern">
+        {% if ls_cat %}
+          <div style="position: relative; height: 300px;">
+            <canvas id="categChart"></canvas>
+          </div>
+        {% else %}
+          <p class="text-muted text-center py-5 mb-0">Nenhuma despesa encontrada no período.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 
+  <div class="col-lg-5 mb-4">
+    <div class="card-modern h-100">
+      <div class="card-header-modern">
+        <span>Ranking por Categoria</span>
+      </div>
+      <div class="card-body-modern p-0">
+        {% if table_outmonthcateg %}
+          <table class="table table-modern mb-0">
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat, val in table_outmonthcateg %}
+                {% set pct = ((val|abs / total_geral) * 100) if total_geral > 0 else 0 %}
+                <tr>
+                  <td class="font-weight-medium">{{ cat }}</td>
+                  <td class="text-right num-tabular text-danger font-weight-semibold">{{ val | brl_abs }}</td>
+                  <td class="text-right num-tabular"><span class="badge badge-light border">{{ "%.1f"|format(pct) }}%</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="p-4 text-center text-muted">Sem registros.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
 
+{% if table_repcateg %}
+<div class="card-modern">
+  <div class="card-header-modern">
+    <span>Matriz Mensal por Categoria</span>
+  </div>
+  <div class="card-body-modern p-0">
+    <div class="table-responsive">
+      <table class="table table-modern table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            {% for col in ls_colnames %}
+              <th class="text-right">{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in range(ls_rownames | length) %}
+            <tr>
+              <td class="font-weight-semibold">{{ ls_rownames[i] }}</td>
+              {% for val in table_repcateg[i] %}
+                <td class="text-right num-tabular">{{ val | brl_abs }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if ls_cat %}
+<script>
+  (function () {
+    const ctx = document.getElementById('categChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ ls_cat | tojson }},
+        datasets: [{
+          label: 'Despesa (R$)',
+          data: {{ ls_vl | tojson }},
+          backgroundColor: '#2563eb',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  })();
+</script>
+{% endif %}
 {% endblock %}

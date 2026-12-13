@@ -1,38 +1,98 @@
-{% extends "base.html" %}
-{% block sub_content %}
+{% extends 'base.html' %}
 
-<div class="jumbotron">
-  <h2>Gerenciar Contas</h2>
+{% block title %}Gerenciar Contas — LucyCashFlow{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+  <h1 class="h3 font-weight-bold mb-1">Gerenciar Contas</h1>
+  <p class="text-muted mb-0">Cadastre novas contas, renomeie contas existentes ou visualize os saldos atuais.</p>
 </div>
-<br>
 
-<form id="package_form" action="" method="POST">
-  <h3>Criar Conta</h3>
-  <div class="panel-body">
-    <h5>Digite um nome para Conta (sem epaços)</h5>
-    <input type="text"  name="nome">
-    
-    <h5>Digite o Saldo da Conta</h5>
-    <input type="float" name="saldo">
-    <input type ="submit" name="action" value="Cadastrar">
-    <br> <br> <hr> <br>
+<div class="row">
+  <div class="col-lg-5 mb-4">
+    <div class="card-modern">
+      <div class="card-header-modern">
+        <span>Nova Conta</span>
+      </div>
+      <div class="card-body-modern">
+        <form method="POST">
+          <input type="hidden" name="action" value="criar">
+          <div class="form-group">
+            <label class="font-weight-semibold">Nome da Conta</label>
+            <input type="text" class="form-control" name="conta" placeholder="Ex.: Nubank, Itaú, Carteira" required>
+          </div>
+          <div class="form-group">
+            <label class="font-weight-semibold">Saldo Inicial (R$)</label>
+            <input type="number" step="0.01" class="form-control" name="saldo" value="0.00">
+          </div>
+          <button type="submit" class="btn btn-primary-modern btn-block">Adicionar Conta</button>
+        </form>
+      </div>
+    </div>
 
-    <h3>Excluir Conta</h3>
-    <h5>Digite o Nome da Conta</h5>
-    <input type="text" name="nome2">
-    <input type ="submit" name="action" value="Excluir">
+    <div class="card-modern">
+      <div class="card-header-modern">
+        <span>Renomear Conta</span>
+      </div>
+      <div class="card-body-modern">
+        <form method="POST">
+          <input type="hidden" name="action" value="renomear">
+          <div class="form-group">
+            <label class="font-weight-semibold">Conta Atual</label>
+            <select class="form-control" name="conta_atual" required>
+              {% for nome, _ in contas_existentes %}
+                <option value="{{ nome }}">{{ nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="font-weight-semibold">Novo Nome</label>
+            <input type="text" class="form-control" name="conta_nova" required>
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-block">Salvar Novo Nome</button>
+        </form>
+      </div>
+    </div>
   </div>
-</form>
-<hr>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, msg in messages %}
-<div class="alert alert-{{ category }}"> {{ msg }}
+  <div class="col-lg-7 mb-4">
+    <div class="card-modern">
+      <div class="card-header-modern">
+        <span>Contas Cadastradas ({{ contas_existentes | length }})</span>
+      </div>
+      <div class="card-body-modern p-0">
+        {% if contas_existentes %}
+          <table class="table table-modern table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Conta</th>
+                <th class="text-right">Saldo Atual</th>
+                <th class="text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for nome, saldo in contas_existentes %}
+                <tr>
+                  <td class="font-weight-semibold">{{ nome }}</td>
+                  <td class="text-right num-tabular font-weight-bold {% if saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ saldo | brl }}
+                  </td>
+                  <td class="text-right">
+                    <form method="POST" class="d-inline" onsubmit="return confirm('Deseja realmente excluir a conta {{ nome }}?');">
+                      <input type="hidden" name="action" value="excluir">
+                      <input type="hidden" name="conta_excluir" value="{{ nome }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="p-4 text-center text-muted">Nenhuma conta cadastrada.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
-{% endfor %}
-{% endif%}
-{% endwith %}
-
-
 {% endblock %}
