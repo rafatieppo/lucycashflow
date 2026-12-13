@@ -1,4 +1,4 @@
-# LucyCashFlow v2.0 — Controle Financeiro Pessoal
+# LucyCashFlow v2.0.1 — Controle Financeiro Pessoal
 
 Aplicação web local para gestão financeira pessoal desenvolvida em **Python**, **Flask** e **SQLite3**. Projetada com foco em privacidade e simplicidade, permite controlar múltiplas contas, categorizar receitas e despesas, registrar transferências entre contas e acompanhar indicadores visuais sem enviar dados financeiros para servidores externos.
 
@@ -120,7 +120,6 @@ lucy_cashflow_v2/
 * **Ausência de Edição Direta de Lançamentos:** Para alterar o valor, data ou categoria de um lançamento já salvo, é preciso excluí-lo em *Gerenciar Registros* e lançá-lo novamente.
 * **Categorias e Subcategorias Pré-definidas:** Não há tela na interface web para cadastrar ou renomear categorias e subcategorias (a estrutura inicial é definida em `create_tables.py`).
 * **Sem Importação/Exportação de Arquivos:** Não possui importação de extratos bancários (OFX/CSV) nem exportação direta de relatórios para CSV, Excel ou PDF.
-* **Dependência Parcial de CDN:** Embora Bootstrap e Chart.js estejam presentes em `static/`, o `base.html` referencia jQuery slim e Chart.js v3 via CDN, exigindo conexão com a internet para carregar os scripts externos.
 
 ### Melhorias Recomendadas
 * Implementar funcionalidade de **edição (`UPDATE`)** para lançamentos e transferências na tela de gerenciamento.
@@ -305,7 +304,7 @@ Caso queira limpar tudo e começar do zero, basta desativar o ambiente e apagar 
 <a name="logss"></a> 
 
 ### Tue 2026-12-13 08:12:02 -04
-- Version 2.0
+- Version 2.0.1 local jsquery for menus.
 
 ### Tue 2021-07-27 19:42:37 -04
 - Total of incomes has been included on incomes report
