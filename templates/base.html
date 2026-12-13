@@ -202,9 +202,16 @@
     LucyCashFlow v2.0 &middot; Controle Financeiro Pessoal Local (SQLite + Flask)
   </footer>
 
+  <!-- para menu funcionar com internet
   <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
   <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  -->
+  <!--para menu funcionar local -->
+  <script src="{{ url_for('static', filename='./js/jquery-3.5.1.slim.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='./js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='Chart.min.js') }}"></script>
+
   {% block scripts %}{% endblock %}
 </body>
 </html>
